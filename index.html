@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FinToken — Aprenda a investir todo dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#1D5BF0;
+    --azul-escuro:#0B2A6B;
+    --azul-noite:#081B45;
+    --azul-claro:#E8EFFF;
+    --azul-borda:#DCE6FA;
+    --fundo:#F7F9FE;
+    --tinta:#0E1B33;
+    --cinza:#6B7A99;
+    --token:#18C8A8;
+    --token-escuro:#0E9C82;
+    --alerta:#E5484D;
+    --branco:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:'Inter',sans-serif;background:var(--fundo);color:var(--tinta);display:flex;justify-content:center}
+  .app{width:100%;max-width:430px;min-height:100dvh;position:relative;display:flex;flex-direction:column}
+  h1,h2,h3{font-family:'Sora',sans-serif}
+  svg{display:block}
+  .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ===== Header ===== */
+  header{
+    background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 92%);
+    color:#fff;padding:18px 20px 56px;border-radius:0 0 28px 28px;
+  }
+  .header-row{display:flex;justify-content:space-between;align-items:center}
+  .saudacao{font-size:.78rem;opacity:.72}
+  .nome-user{font-family:'Sora';font-weight:700;font-size:1.12rem;margin-top:1px}
+  .pill-token{
+    display:flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    padding:7px 13px;border-radius:999px;font-weight:700;font-size:.86rem;
+  }
+  .hex{width:16px;height:16px;background:var(--token);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex-shrink:0}
+  .chips{display:flex;gap:8px;margin-top:14px}
+  .chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:11px;padding:6px 12px;font-size:.73rem;font-weight:600}
+  .chip .ic{width:14px;height:14px}
+
+  /* ===== Tarefa do dia ===== */
+  .tarefa-card{
+    margin:-38px 18px 0;position:relative;z-index:5;
+    background:var(--branco);border:1px solid var(--azul-borda);
+    border-radius:22px;padding:20px;
+    box-shadow:0 12px 30px rgba(13,42,107,.10);
+  }
+  .tarefa-top{display:flex;justify-content:space-between;gap:14px}
+  .eyebrow{font-size:.66rem;font-weight:700;letter-spacing:1.3px;color:var(--azul);text-transform:uppercase}
+  .tarefa-titulo{font-family:'Sora';font-weight:800;font-size:1.22rem;margin-top:5px;line-height:1.25}
+  .tarefa-sub{font-size:.8rem;color:var(--cinza);margin-top:7px;line-height:1.5}
+  .anel{position:relative;width:74px;height:74px;flex-shrink:0}
+  .anel svg{transform:rotate(-90deg)}
+  .anel-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Sora';font-weight:800;font-size:.92rem}
+  .anel-txt small{font-size:.56rem;font-weight:600;color:var(--cinza);letter-spacing:.4px}
+  .tarefa-meta{display:flex;gap:14px;margin-top:14px;padding-top:13px;border-top:1px solid var(--azul-borda)}
+  .meta-item{font-size:.7rem;color:var(--cinza);font-weight:600}
+  .meta-item b{display:block;font-family:'Sora';font-size:.85rem;color:var(--tinta);margin-top:1px}
+  .btn-azul{
+    width:100%;margin-top:15px;
+    background:var(--azul);color:#fff;border:none;border-radius:14px;
+    font-family:'Sora';font-weight:700;font-size:.96rem;padding:15px;
+    cursor:pointer;transition:transform .1s;
+    box-shadow:0 6px 16px rgba(29,91,240,.32);
+  }
+  .btn-azul:active{transform:scale(.98)}
+  .btn-azul:disabled{background:#B9C6E6;box-shadow:none}
+
+  /* ===== Seções ===== */
+  main{flex:1;padding-bottom:96px}
+  .secao{padding:24px 18px 0}
+  .secao-titulo{font-family:'Sora';font-weight:700;font-size:1rem;margin-bottom:14px}
+
+  /* ===== Trilha vertical sequencial ===== */
+  .trilha{position:relative}
+  .trilha::before{
+    content:"";position:absolute;left:27px;top:14px;bottom:14px;
+    width:2px;background:var(--azul-borda);
+  }
+  .passo{
+    display:flex;gap:15px;align-items:flex-start;
+    position:relative;padding-bottom:14px;cursor:pointer;
+  }
+  .passo:last-child{padding-bottom:0}
+  .passo-no{
+    width:56px;height:56px;border-radius:18px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;z-index:2;
+    font-family:'Sora';font-weight:800;font-size:.95rem;
+  }
+  .passo.done .passo-no{background:var(--azul);color:#fff;box-shadow:0 4px 12px rgba(29,91,240,.3)}
+  .passo.atual .passo-no{
+    background:var(--branco);color:var(--azul);
+    border:2px solid var(--azul);
+    box-shadow:0 0 0 5px var(--azul-claro);
+  }
+  .passo.locked .passo-no{background:#EDF1F9;color:#AAB6CE;border:1px solid var(--azul-borda)}
+  .passo-info{
+    flex:1;background:var(--branco);border:1px solid var(--azul-borda);
+    border-radius:16px;padding:13px 15px;margin-top:2px;
+  }
+  .passo.atual .passo-info{border-color:var(--azul);border-width:1.5px}
+  .passo.locked .passo-info{opacity:.6}
+  .passo-nome{font-family:'Sora';font-weight:700;font-size:.88rem}
+  .passo-desc{font-size:.73rem;color:var(--cinza);margin-top:3px;line-height:1.4}
+  .passo-status{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:.64rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+    margin-top:8px;padding:4px 9px;border-radius:7px;
+  }
+  .passo.done .passo-status{background:var(--azul-claro);color:var(--azul-escuro)}
+  .passo.atual .passo-status{background:var(--azul);color:#fff}
+  .passo.locked .passo-status{background:#EDF1F9;color:#AAB6CE}
+  .passo-status .ic{width:11px;height:11px;stroke-width:2.4}
+
+  /* ===== Telas ===== */
+  .tela{position:fixed;inset:0;z-index:50;display:none;justify-content:center;background:var(--fundo)}
+  .tela.aberta{display:flex}
+  .tela-inner{width:100%;max-width:430px;display:flex;flex-direction:column;padding:18px;overflow-y:auto}
+  .tela-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .btn-fechar{
+    background:var(--branco);border:1px solid var(--azul-borda);
+    width:40px;height:40px;border-radius:13px;cursor:pointer;color:var(--cinza);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .tela-progress{flex:1;height:10px;background:var(--azul-claro);border-radius:99px;overflow:hidden}
+  .tela-progress > div{height:100%;background:var(--azul);border-radius:99px;width:0%;transition:width .4s}
+  .contador-q{font-size:.76rem;font-weight:700;color:var(--cinza);flex-shrink:0;font-variant-numeric:tabular-nums}
+
+  .tema-banner{
+    background:var(--azul-claro);border-radius:14px;padding:11px 15px;
+    margin-bottom:16px;font-size:.76rem;color:var(--azul-escuro);font-weight:600;
+  }
+  .tema-banner b{font-family:'Sora'}
+  .etapa-tag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--azul);background:var(--azul-claro);padding:4px 10px;border-radius:8px;margin-bottom:10px}
+  .pergunta{font-family:'Sora';font-weight:700;font-size:1.14rem;margin:2px 0 18px;line-height:1.38}
+  .opcao{
+    width:100%;text-align:left;background:var(--branco);
+    border:1.5px solid var(--azul-borda);border-radius:14px;
+    padding:15px 16px;margin-bottom:10px;
+    font-family:'Inter';font-weight:600;font-size:.92rem;color:var(--tinta);
+    cursor:pointer;
+  }
+  .opcao.certa{background:#E3FAF4;border-color:var(--token);color:#065F4E}
+  .opcao.errada{background:#FDECEB;border-color:var(--alerta);color:#8C1F19}
+  .feedback{border-radius:14px;padding:13px 15px;margin-top:4px;font-size:.84rem;line-height:1.5;display:none}
+  .feedback.ok{display:block;background:#E3FAF4;color:#065F4E}
+  .feedback.erro{display:block;background:#FDECEB;color:#8C1F19}
+  .ganho-token{display:none;align-items:center;gap:6px;margin-top:10px;font-weight:800;font-family:'Sora';font-size:.84rem;color:var(--token-escuro)}
+  .ganho-token.show{display:flex}
+  .conclusao{text-align:center;padding:44px 10px}
+  .conclusao .selo{
+    width:78px;height:78px;border-radius:24px;background:var(--azul-claro);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--azul);
+  }
+  .conclusao .selo .ic{width:36px;height:36px}
+
+  /* ===== Calculadora ===== */
+  .calc-card{background:var(--branco);border:1px solid var(--azul-borda);border-radius:18px;padding:17px;margin-bottom:13px}
+  .calc-card label{font-size:.68rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.7px;display:block;margin-bottom:9px}
+  .tipos{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tipo-btn{border:1.5px solid var(--azul-borda);background:var(--fundo);border-radius:13px;padding:11px 12px;text-align:left;cursor:pointer}
+  .tipo-btn .t-nome{font-family:'Sora';font-weight:700;font-size:.79rem}
+  .tipo-btn .t-taxa{font-size:.67rem;color:var(--cinza);font-weight:600;margin-top:2px}
+  .tipo-btn.sel{border-color:var(--azul);background:var(--azul-claro)}
+  .tipo-btn.sel .t-nome{color:var(--azul-escuro)}
+  input[type=range]{width:100%;accent-color:var(--azul)}
+  .calc-valor{font-family:'Sora';font-weight:800;font-size:1.22rem;color:var(--azul)}
+  .resultado-box{background:linear-gradient(150deg,var(--azul) 0%,var(--azul-escuro) 100%);color:#fff;border-radius:18px;padding:20px;text-align:center}
+  .resultado-box .r-label{font-size:.68rem;opacity:.78;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+  .resultado-box .r-valor{font-family:'Sora';font-weight:800;font-size:1.85rem;margin-top:6px}
+  .resultado-box .r-det{display:flex;justify-content:space-around;margin-top:14px;font-size:.73rem;opacity:.95}
+  .resultado-box .r-det b{display:block;font-family:'Sora';font-size:.94rem;margin-top:3px}
+  .nota{font-size:.69rem;color:var(--cinza);margin-top:12px;line-height:1.5;text-align:center}
+
+  /* ===== Ranking ===== */
+  .rank-item{display:flex;align-items:center;gap:13px;background:var(--branco);border:1px solid var(--azul-borda);border-radius:16px;padding:13px 15px;margin-bottom:9px}
+  .rank-item.eu{border-color:var(--azul);border-width:1.5px;background:var(--azul-claro)}
+  .rank-pos{font-family:'Sora';font-weight:800;font-size:.92rem;color:var(--cinza);width:24px;font-variant-numeric:tabular-nums}
+  .rank-item.top .rank-pos{color:var(--azul)}
+  .avatar{
+    width:40px;height:40px;border-radius:13px;flex-shrink:0;
+    background:var(--azul);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Sora';font-weight:700;font-size:.82rem;
+  }
+  .rank-item:nth-child(odd) .avatar{background:var(--azul-escuro)}
+  .rank-nome{font-weight:700;font-size:.88rem;flex:1}
+  .rank-nome small{display:block;font-weight:600;font-size:.66rem;color:var(--cinza);margin-top:1px}
+  .rank-tokens{display:flex;align-items:center;gap:5px;font-family:'Sora';font-weight:800;font-size:.86rem;color:var(--token-escuro);font-variant-numeric:tabular-nums}
+
+  /* ===== Perfil ===== */
+  .perfil-hero{text-align:center;padding:8px 0 16px}
+  .avatar-g{
+    width:80px;height:80px;border-radius:24px;background:var(--azul);color:#fff;
+    display:flex;align-items:center;justify-content:center;margin:0 auto;
+    font-family:'Sora';font-weight:800;font-size:1.6rem;
+  }
+  .perfil-hero h2{margin-top:12px;font-size:1.18rem}
+  .nivel-tag{display:inline-block;margin-top:7px;background:var(--azul-claro);color:var(--azul-escuro);font-family:'Sora';font-weight:700;font-size:.7rem;padding:5px 14px;border-radius:99px}
+  .grid-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat-card{background:var(--branco);border:1px solid var(--azul-borda);border-radius:16px;padding:15px;text-align:center}
+  .stat-card .s-num{font-family:'Sora';font-weight:800;font-size:1.3rem;color:var(--azul)}
+  .stat-card .s-lab{font-size:.68rem;font-weight:600;color:var(--cinza);margin-top:4px}
+
+  /* ===== Mercado ===== */
+  .subtabs{display:flex;background:var(--branco);border:1px solid var(--azul-borda);border-radius:14px;padding:4px;margin-bottom:15px}
+  .subtab{flex:1;border:none;background:none;font-family:'Sora';font-weight:700;font-size:.8rem;color:var(--cinza);padding:10px;border-radius:11px;cursor:pointer}
+  .subtab.sel{background:var(--azul);color:#fff}
+  .mkt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:13px}
+  .mkt-card{background:var(--branco);border:1px solid var(--azul-borda);border-radius:15px;padding:12px 11px}
+  .mkt-card .k-nome{font-size:.64rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px}
+  .mkt-card .k-valor{font-family:'Sora';font-weight:800;font-size:.98rem;margin-top:5px;font-variant-numeric:tabular-nums}
+  .mkt-card .k-var{font-size:.68rem;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .k-var.pos{color:var(--token-escuro)}
+  .k-var.neg{color:var(--alerta)}
+  .mkt-titulo{display:flex;justify-content:space-between;align-items:center;font-family:'Sora';font-weight:700;font-size:.9rem;margin:6px 0 11px}
+  .btn-refresh{background:var(--branco);border:1px solid var(--azul-borda);border-radius:10px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:var(--azul);cursor:pointer}
+  .btn-refresh .ic{width:15px;height:15px}
+  .noticia{
+    display:block;background:var(--branco);border:1px solid var(--azul-borda);
+    border-radius:15px;padding:13px 15px;margin-bottom:9px;
+    text-decoration:none;color:var(--tinta);
+  }
+  .noticia .n-titulo{font-weight:700;font-size:.84rem;line-height:1.4}
+  .noticia .n-fonte{font-size:.66rem;font-weight:600;color:var(--cinza);margin-top:6px}
+  .skeleton{background:linear-gradient(90deg,#EDF1F9 25%,#F7F9FE 50%,#EDF1F9 75%);background-size:200% 100%;animation:shine 1.2s infinite;border-radius:10px;color:transparent!important}
+  @keyframes shine{to{background-position:-200% 0}}
+  .mkt-erro{background:#FDECEB;color:#8C1F19;border-radius:14px;padding:12px 15px;font-size:.78rem;font-weight:600;line-height:1.4}
+  .fonte-tag{font-size:.62rem;color:var(--cinza);font-weight:600}
+
+
+  nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:430px;background:var(--branco);
+    border-top:1px solid var(--azul-borda);
+    display:flex;justify-content:space-around;
+    padding:9px 0 max(11px, env(safe-area-inset-bottom));z-index:60;
+  }
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.62rem;font-weight:600;color:var(--cinza);background:none;border:none;cursor:pointer;padding:3px 12px}
+  .nav-item.ativo{color:var(--azul)}
+  .nav-item .ic{width:21px;height:21px}
+
+  .toast{
+    position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--azul-noite);color:#fff;font-weight:600;font-size:.82rem;
+    padding:12px 20px;border-radius:14px;opacity:0;pointer-events:none;
+    transition:all .3s;z-index:99;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- Ícones SVG reutilizáveis -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="i-home"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5"/></g>
+    <g id="i-calc"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></g>
+    <g id="i-trophy"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/></g>
+    <g id="i-user"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></g>
+    <g id="i-check"><path d="M5 12.5 10 17.5 19 7"/></g>
+    <g id="i-lock"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>
+    <g id="i-flame"><path d="M12 3c1 3-3 4.5-3 8a3 3 0 0 0 6 0c0-1 -.5-2 -1-2.5 2 .5 4 2.5 4 5.5a6 6 0 0 1-12 0c0-5 5-7 6-11z"/></g>
+    <g id="i-level"><path d="M4 20V14M10 20V9M16 20V4"/></g>
+    <g id="i-x"><path d="M6 6l12 12M18 6L6 18"/></g>
+    <g id="i-arrow"><path d="M5 12h14M13 6l6 6-6 6"/></g>
+    <g id="i-medal"><circle cx="12" cy="10" r="5"/><path d="M9.5 14.5 8 21l4-2 4 2-1.5-6.5M12 8v4M10 10h4"/></g>
+    <g id="i-market"><path d="M3 4v16h18M6 15l4-5 3 3 5-7"/></g>
+    <g id="i-refresh"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></g>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ================= INÍCIO ================= -->
+  <div id="view-home">
+    <header>
+      <div class="header-row">
+        <div>
+          <div class="saudacao">Bom dia</div>
+          <div class="nome-user">Otávio</div>
+        </div>
+        <div class="pill-token"><span class="hex"></span><span id="tokens">240</span> FTK</div>
+      </div>
+      <div class="chips">
+        <div class="chip"><svg class="ic"><use href="#i-flame"/></svg> 4 dias seguidos</div>
+        <div class="chip"><svg class="ic"><use href="#i-level"/></svg> Nível 2</div>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAREFA DO DIA -->
+      <div class="tarefa-card">
+        <div class="tarefa-top">
+          <div>
+            <div class="eyebrow">Tarefa do dia</div>
+            <div class="tarefa-titulo">Liquidez e reserva de emergência</div>
+            <div class="tarefa-sub">Uma tarefa única com 12 questões encadeadas: do conceito à simulação prática, tudo no mesmo tema.</div>
+          </div>
+          <div class="anel">
+            <svg width="74" height="74">
+              <circle cx="37" cy="37" r="31" stroke="#E8EFFF" stroke-width="7" fill="none"/>
+              <circle id="anel-fill" cx="37" cy="37" r="31" stroke="#1D5BF0" stroke-width="7" fill="none"
+                stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="194.8"/>
+            </svg>
+            <div class="anel-txt"><span id="anel-num">0/12</span><small>HOJE</small></div>
+          </div>
+        </div>
+        <div class="tarefa-meta">
+          <div class="meta-item">Duração<b>~8 min</b></div>
+          <div class="meta-item">Recompensa<b>até 60 FTK</b></div>
+          <div class="meta-item">Nível<b>Ajustada ao 2</b></div>
+        </div>
+        <button class="btn-azul" id="btn-tarefa" onclick="abrirTarefa()">Começar tarefa do dia</button>
+      </div>
+
+      <!-- TRILHA VERTICAL -->
+      <section class="secao">
+        <div class="secao-titulo">Trilha de aprendizado</div>
+        <div class="trilha">
+
+          <div class="passo done" onclick="toast('Etapa concluída. Revisão disponível em breve.')">
+            <div class="passo-no"><svg class="ic" style="width:22px;height:22px"><use href="#i-check"/></svg></div>
+            <div class="passo-info">
+              <div class="passo-nome">1 · O que é investir</div>
+              <div class="passo-desc">Poupar × investir, inflação e o valor do dinheiro no tempo</div>
+              <span class="passo-status"><svg class="ic"><use href="#i-check"/></svg> Concluída</span>
+            </div>
+          </div>
+
+          <div class="passo done" onclick="toast('Etapa concluída. Revisão disponível em breve.')">
+            <div class="passo-no"><svg class="ic" style="width:22px;height:22px"><use href="#i-check"/></svg></div>
+            <div class="passo-info">
+              <div class="passo-nome">2 · Juros compostos</div>
+              <div class="passo-desc">Como o rendimento acelera com tempo e constância</div>
+              <span class="passo-status"><svg class="ic"><use href="#i-check"/></svg> Concluída</span>
+            </div>
+          </div>
+
+          <div class="passo atual" onclick="abrirTarefa()">
+            <div class="passo-no">3</div>
+            <div class="passo-info">
+              <div class="passo-nome">3 · Liquidez e reserva de emergência</div>
+              <div class="passo-desc">A base de segurança antes de qualquer investimento</div>
+              <span class="passo-status">Tarefa de hoje</span>
+            </div>
+          </div>
+
+          <div class="passo locked" onclick="toast('Complete a etapa atual para desbloquear.')">
+            <div class="passo-no"><svg class="ic" style="width:20px;height:20px"><use href="#i-lock"/></svg></div>
+            <div class="passo-info">
+              <div class="passo-nome">4 · Tesouro Direto e CDB</div>
+              <div class="passo-desc">Os primeiros produtos de renda fixa na prática</div>
+              <span class="passo-status">Bloqueada</span>
+            </div>
+          </div>
+
+          <div class="passo locked" onclick="toast('Complete as etapas anteriores para desbloquear.')">
+            <div class="passo-no"><svg class="ic" style="width:20px;height:20px"><use href="#i-lock"/></svg></div>
+            <div class="passo-info">
+              <div class="passo-nome">5 · Renda variável</div>
+              <div class="passo-desc">Ações, fundos imobiliários e a relação risco × retorno</div>
+              <span class="passo-status">Bloqueada</span>
+            </div>
+          </div>
+
+          <div class="passo locked" onclick="toast('Complete as etapas anteriores para desbloquear.')">
+            <div class="passo-no"><svg class="ic" style="width:20px;height:20px"><use href="#i-lock"/></svg></div>
+            <div class="passo-info">
+              <div class="passo-nome">6 · Tokens e criptoativos</div>
+              <div class="passo-desc">Blockchain, tokens e o novo mercado digital</div>
+              <span class="passo-status">Bloqueada</span>
+            </div>
+          </div>
+
+          <div class="passo locked" onclick="toast('Complete as etapas anteriores para desbloquear.')">
+            <div class="passo-no"><svg class="ic" style="width:20px;height:20px"><use href="#i-lock"/></svg></div>
+            <div class="passo-info">
+              <div class="passo-nome">7 · Cenários: otimista, pessimista e crítico</div>
+              <div class="passo-desc">Simulações de decisão: o que você faria em cada situação</div>
+              <span class="passo-status">Bloqueada</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= TAREFA DO DIA ================= -->
+  <div class="tela" id="tela-tarefa">
+    <div class="tela-inner">
+      <div class="tela-top">
+        <button class="btn-fechar" onclick="fecharTarefa()"><svg class="ic"><use href="#i-x"/></svg></button>
+        <div class="tela-progress"><div id="quiz-fill"></div></div>
+        <div class="contador-q" id="contador-q">1/12</div>
+      </div>
+      <div class="tema-banner">Tema de hoje: <b>Liquidez e reserva de emergência</b> — as 12 questões constroem esse conceito do início ao fim.</div>
+      <div id="quiz-body"></div>
+      <button class="btn-azul" id="btn-continuar" disabled onclick="proxima()" style="margin-top:auto">Continuar</button>
+    </div>
+  </div>
+
+  <!-- ================= CALCULADORA ================= -->
+  <div class="tela" id="tela-calc">
+    <div class="tela-inner">
+      <div class="tela-top">
+        <button class="btn-fechar" onclick="trocarAba('home')"><svg class="ic"><use href="#i-x"/></svg></button>
+        <h2 style="font-size:1.08rem">Calculadora de investimentos</h2>
+      </div>
+
+      <div class="calc-card">
+        <label>Tipo de investimento</label>
+        <div class="tipos">
+          <button class="tipo-btn sel" data-taxa="0.1075" onclick="selTipo(this)"><div class="t-nome">Tesouro Selic</div><div class="t-taxa">~10,75% a.a.</div></button>
+          <button class="tipo-btn" data-taxa="0.115" onclick="selTipo(this)"><div class="t-nome">CDB 110% CDI</div><div class="t-taxa">~11,5% a.a.</div></button>
+          <button class="tipo-btn" data-taxa="0.095" onclick="selTipo(this)"><div class="t-nome">LCI / LCA</div><div class="t-taxa">~9,5% a.a. isento de IR</div></button>
+          <button class="tipo-btn" data-taxa="0.12" onclick="selTipo(this)"><div class="t-nome">Fundos / Ações</div><div class="t-taxa">~12% a.a. (variável)</div></button>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <label>Valor inicial</label>
+        <div class="calc-valor" id="c-vini">R$ 1.000</div>
+        <input type="range" min="100" max="100000" step="100" value="1000" id="r-ini">
+      </div>
+      <div class="calc-card">
+        <label>Aporte mensal</label>
+        <div class="calc-valor" id="c-vmen">R$ 200</div>
+        <input type="range" min="0" max="10000" step="50" value="200" id="r-men">
+      </div>
+      <div class="calc-card">
+        <label>Prazo</label>
+        <div class="calc-valor" id="c-vprazo">5 anos</div>
+        <input type="range" min="1" max="30" step="1" value="5" id="r-prazo">
+      </div>
+
+      <div class="resultado-box">
+        <div class="r-label">Você teria ao final</div>
+        <div class="r-valor" id="r-total">—</div>
+        <div class="r-det">
+          <div>Investido<b id="r-investido">—</b></div>
+          <div>Rendimento<b id="r-juros">—</b></div>
+        </div>
+      </div>
+      <p class="nota">Simulação educativa com taxas hipotéticas. Não é recomendação de investimento.</p>
+    </div>
+  </div>
+
+  <!-- ================= MERCADO ================= -->
+  <div class="tela" id="tela-mkt">
+    <div class="tela-inner">
+      <div class="tela-top">
+        <button class="btn-fechar" onclick="trocarAba('home')"><svg class="ic"><use href="#i-x"/></svg></button>
+        <h2 style="font-size:1.08rem;flex:1">Mercado hoje</h2>
+        <button class="btn-refresh" onclick="carregarMercado(true)" title="Atualizar"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      </div>
+
+      <div class="subtabs">
+        <button class="subtab sel" id="st-br" onclick="subAba('br')">Brasil</button>
+        <button class="subtab" id="st-int" onclick="subAba('int')">Internacional</button>
+      </div>
+
+      <!-- BRASIL -->
+      <div id="mkt-br">
+        <div class="mkt-titulo">Indicadores oficiais <span class="fonte-tag">Banco Central</span></div>
+        <div class="mkt-grid" id="grid-bcb">
+          <div class="mkt-card"><div class="k-nome">Selic meta</div><div class="k-valor skeleton">0,00%</div><div class="k-var">ao ano</div></div>
+          <div class="mkt-card"><div class="k-nome">CDI</div><div class="k-valor skeleton">0,00%</div><div class="k-var">ao ano</div></div>
+          <div class="mkt-card"><div class="k-nome">IPCA 12m</div><div class="k-valor skeleton">0,00%</div><div class="k-var">acumulado</div></div>
+        </div>
+
+        <div class="mkt-titulo">Câmbio e cripto agora <span class="fonte-tag">AwesomeAPI</span></div>
+        <div class="mkt-grid" id="grid-cambio">
+          <div class="mkt-card"><div class="k-nome">Dólar</div><div class="k-valor skeleton">R$ 0,00</div><div class="k-var skeleton">0%</div></div>
+          <div class="mkt-card"><div class="k-nome">Euro</div><div class="k-valor skeleton">R$ 0,00</div><div class="k-var skeleton">0%</div></div>
+          <div class="mkt-card"><div class="k-nome">Bitcoin</div><div class="k-valor skeleton">R$ 0</div><div class="k-var skeleton">0%</div></div>
+        </div>
+
+        <div class="mkt-titulo">Notícias do mercado <span class="fonte-tag">Google News</span></div>
+        <div id="news-br">
+          <div class="noticia"><div class="n-titulo skeleton">Carregando notícias do mercado financeiro brasileiro...</div></div>
+          <div class="noticia"><div class="n-titulo skeleton">Carregando...</div></div>
+        </div>
+      </div>
+
+      <!-- INTERNACIONAL -->
+      <div id="mkt-int" style="display:none">
+        <div class="mkt-titulo">Moedas globais <span class="fonte-tag">AwesomeAPI</span></div>
+        <div class="mkt-grid" id="grid-global">
+          <div class="mkt-card"><div class="k-nome">EUR/USD</div><div class="k-valor skeleton">0,00</div><div class="k-var skeleton">0%</div></div>
+          <div class="mkt-card"><div class="k-nome">GBP/USD</div><div class="k-valor skeleton">0,00</div><div class="k-var skeleton">0%</div></div>
+          <div class="mkt-card"><div class="k-nome">BTC/USD</div><div class="k-valor skeleton">$ 0</div><div class="k-var skeleton">0%</div></div>
+        </div>
+
+        <div class="mkt-titulo">Notícias internacionais <span class="fonte-tag">Google News</span></div>
+        <div id="news-int">
+          <div class="noticia"><div class="n-titulo skeleton">Loading international market news...</div></div>
+          <div class="noticia"><div class="n-titulo skeleton">Loading...</div></div>
+        </div>
+      </div>
+
+      <p class="nota">Dados públicos com atraso de até alguns minutos. Conteúdo educativo, não é recomendação de investimento.</p>
+    </div>
+  </div>
+
+  <!-- ================= RANKING ================= -->
+  <div class="tela" id="tela-rank">
+    <div class="tela-inner">
+      <div class="tela-top">
+        <button class="btn-fechar" onclick="trocarAba('home')"><svg class="ic"><use href="#i-x"/></svg></button>
+        <h2 style="font-size:1.08rem">Ranking semanal</h2>
+      </div>
+      <div class="rank-item top"><div class="rank-pos">1</div><div class="avatar">MC</div><div class="rank-nome">Marina C.<small>Nível 5 · Investidora</small></div><div class="rank-tokens"><span class="hex" style="width:12px;height:12px"></span>820</div></div>
+      <div class="rank-item top"><div class="rank-pos">2</div><div class="avatar">PL</div><div class="rank-nome">Pedro L.<small>Nível 4 · Analista</small></div><div class="rank-tokens"><span class="hex" style="width:12px;height:12px"></span>745</div></div>
+      <div class="rank-item top"><div class="rank-pos">3</div><div class="avatar">AB</div><div class="rank-nome">Ana B.<small>Nível 4 · Analista</small></div><div class="rank-tokens"><span class="hex" style="width:12px;height:12px"></span>690</div></div>
+      <div class="rank-item eu"><div class="rank-pos">7</div><div class="avatar">OT</div><div class="rank-nome">Você<small>Nível 2</small></div><div class="rank-tokens"><span class="hex" style="width:12px;height:12px"></span><span id="tokens-rank">240</span></div></div>
+      <div class="rank-item"><div class="rank-pos">8</div><div class="avatar">LM</div><div class="rank-nome">Lucas M.<small>Nível 2</small></div><div class="rank-tokens"><span class="hex" style="width:12px;height:12px"></span>210</div></div>
+      <p class="nota">Complete a tarefa do dia para subir no ranking. A pontuação reinicia toda segunda-feira.</p>
+    </div>
+  </div>
+
+  <!-- ================= PERFIL ================= -->
+  <div class="tela" id="tela-perfil">
+    <div class="tela-inner">
+      <div class="tela-top">
+        <button class="btn-fechar" onclick="trocarAba('home')"><svg class="ic"><use href="#i-x"/></svg></button>
+        <h2 style="font-size:1.08rem">Perfil</h2>
+      </div>
+      <div class="perfil-hero">
+        <div class="avatar-g">OT</div>
+        <h2>Otávio</h2>
+        <span class="nivel-tag">Nível 2 · 3 de 7 etapas da trilha</span>
+      </div>
+      <div class="grid-stats">
+        <div class="stat-card"><div class="s-num" id="tokens-perfil">240</div><div class="s-lab">Tokens FTK</div></div>
+        <div class="stat-card"><div class="s-num">4</div><div class="s-lab">Dias seguidos</div></div>
+        <div class="stat-card"><div class="s-num">36</div><div class="s-lab">Questões certas</div></div>
+        <div class="stat-card"><div class="s-num">2</div><div class="s-lab">Etapas concluídas</div></div>
+      </div>
+      <p class="nota">Os tokens FTK poderão ser trocados por benefícios e certificados nas próximas versões.</p>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-item ativo" id="nav-home" onclick="trocarAba('home')"><svg class="ic"><use href="#i-home"/></svg>Início</button>
+    <button class="nav-item" id="nav-mkt" onclick="trocarAba('mkt')"><svg class="ic"><use href="#i-market"/></svg>Mercado</button>
+    <button class="nav-item" id="nav-calc" onclick="trocarAba('calc')"><svg class="ic"><use href="#i-calc"/></svg>Simular</button>
+    <button class="nav-item" id="nav-rank" onclick="trocarAba('rank')"><svg class="ic"><use href="#i-trophy"/></svg>Ranking</button>
+    <button class="nav-item" id="nav-perfil" onclick="trocarAba('perfil')"><svg class="ic"><use href="#i-user"/></svg>Perfil</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ===== TAREFA DO DIA: 12 questões encadeadas no MESMO tema ===== */
+const tarefa = {
+  tema:"Liquidez e reserva de emergência",
+  questoes:[
+    {etapa:"Conceito · 1 de 12", p:"O que significa dizer que um investimento tem alta liquidez?", ops:["Que rende mais que os outros","Que pode virar dinheiro na mão rapidamente","Que não paga imposto","Que é garantido pelo governo"], certa:1, exp:"Liquidez é a velocidade para resgatar. Alta liquidez = dinheiro disponível em horas ou dias."},
+    {etapa:"Conceito · 2 de 12", p:"Qual destes tem a MAIOR liquidez?", ops:["Um imóvel","Um CDB com vencimento em 3 anos","Tesouro Selic com liquidez diária","Uma obra de arte"], certa:2, exp:"O Tesouro Selic pode ser resgatado em qualquer dia útil. Imóveis e obras de arte podem levar meses para vender."},
+    {etapa:"Conceito · 3 de 12", p:"Liquidez e rentabilidade geralmente se relacionam assim:", ops:["Quanto maior a liquidez, maior o rendimento","Prazos mais longos costumam pagar mais para compensar a espera","Não há relação nenhuma","Liquidez alta sempre dá prejuízo"], certa:1, exp:"É o prêmio pela paciência: quem aceita deixar o dinheiro preso mais tempo costuma receber uma taxa maior."},
+    {etapa:"Aplicação · 4 de 12", p:"Por que a reserva de emergência precisa de alta liquidez?", ops:["Para render o máximo possível","Porque emergências não avisam quando vão chegar","Para pagar menos imposto","Porque é obrigação legal"], certa:1, exp:"Se o carro quebra hoje, o dinheiro precisa estar disponível hoje — não daqui a 3 anos."},
+    {etapa:"Aplicação · 5 de 12", p:"Qual o tamanho recomendado de uma reserva de emergência?", ops:["1 mês de despesas","De 3 a 6 meses de despesas essenciais","10 anos de salário","Não existe recomendação"], certa:1, exp:"De 3 a 6 meses do custo de vida essencial cobre a maioria dos imprevistos, como perda de renda ou saúde."},
+    {etapa:"Aplicação · 6 de 12", p:"Suas despesas essenciais são R$ 2.500/mês. Uma reserva adequada seria em torno de:", ops:["R$ 2.500","R$ 7.500 a R$ 15.000","R$ 100.000","R$ 500"], certa:1, exp:"3 × 2.500 = 7.500 e 6 × 2.500 = 15.000. É a faixa de segurança para o seu padrão de custo."},
+    {etapa:"Aplicação · 7 de 12", p:"Onde NÃO faz sentido deixar a reserva de emergência?", ops:["Tesouro Selic","CDB de liquidez diária","Ações da bolsa","Conta remunerada de banco sólido"], certa:2, exp:"Ações oscilam: numa emergência, você pode ser forçado a vender na baixa e transformar susto em prejuízo."},
+    {etapa:"Reforço · 8 de 12", p:"Juntando os conceitos: a reserva ideal combina...", ops:["Alto risco e alto retorno","Segurança + liquidez diária, mesmo rendendo menos","Prazo longo e taxa alta","Apenas dinheiro em espécie em casa"], certa:1, exp:"Na reserva, rendimento é bônus. O trabalho dela é estar disponível e segura quando você precisar."},
+    {etapa:"Simulação · 9 de 12", p:"Cenário: você tem R$ 10.000 e ainda não tem reserva. Um amigo indica uma ação 'imperdível'. O que fazer primeiro?", ops:["Investir tudo na ação","Montar a reserva antes de buscar risco","Metade na ação, metade em cripto","Gastar enquanto pode"], certa:1, exp:"A reserva vem antes do risco. Ela é o que permite investir depois sem desespero."},
+    {etapa:"Simulação · 10 de 12", p:"Cenário crítico: você perdeu a renda e tem 6 meses de reserva no Tesouro Selic. Primeiro movimento?", ops:["Investir a reserva em ações baratas","Usar a reserva para o essencial e pausar aportes","Pegar empréstimo para investir","Sacar tudo e guardar em casa"], certa:1, exp:"É exatamente para isso que ela existe: cobrir o essencial e dar tempo de se reorganizar sem dívidas."},
+    {etapa:"Simulação · 11 de 12", p:"Cenário otimista: você recebeu um bônus e a reserva já está completa. Melhor destino do dinheiro novo?", ops:["Aumentar a reserva para 5 anos de despesas","Avançar para investimentos de maior retorno, conforme seu perfil","Deixar parado na conta corrente","Gastar tudo"], certa:1, exp:"Reserva completa cumpriu o papel. O excedente pode buscar mais retorno — agora com segurança de base."},
+    {etapa:"Síntese · 12 de 12", p:"Resumo do tema de hoje: qual frase está correta?", ops:["Reserva de emergência busca o maior lucro possível","Liquidez não importa para emergências","A reserva é a base: segura, líquida e dimensionada pelo seu custo de vida","Só quem é rico precisa de reserva"], certa:2, exp:"Perfeito. Esse é o alicerce: com a base pronta, os próximos passos da trilha (Tesouro, CDB, renda variável) ficam muito mais seguros."}
+  ]
+};
+
+let idx=0, respondida=false;
+const CIRC=194.8;
+
+function abrirTarefa(){
+  idx=0;
+  document.getElementById('tela-tarefa').classList.add('aberta');
+  render();
+}
+function fecharTarefa(){ document.getElementById('tela-tarefa').classList.remove('aberta'); }
+
+function render(){
+  respondida=false;
+  const btn=document.getElementById('btn-continuar');
+  btn.disabled=true; btn.textContent='Continuar';
+  document.getElementById('quiz-fill').style.width=(idx/tarefa.questoes.length*100)+'%';
+  document.getElementById('contador-q').textContent=(idx+1)+'/12';
+  const q=tarefa.questoes[idx];
+  document.getElementById('quiz-body').innerHTML=`
+    <span class="etapa-tag">${q.etapa}</span>
+    <div class="pergunta">${q.p}</div>
+    ${q.ops.map((o,i)=>`<button class="opcao" onclick="responder(this,${i})">${o}</button>`).join('')}
+    <div class="feedback" id="fb"></div>
+    <div class="ganho-token" id="gt"><span class="hex" style="width:14px;height:14px"></span>+5 FTK</div>
+  `;
+}
+
+function responder(el,i){
+  if(respondida) return;
+  respondida=true;
+  const q=tarefa.questoes[idx], fb=document.getElementById('fb');
+  if(i===q.certa){
+    el.classList.add('certa');
+    fb.className='feedback ok'; fb.textContent=q.exp;
+    document.getElementById('gt').classList.add('show');
+    addTokens(5);
+  }else{
+    el.classList.add('errada');
+    document.querySelectorAll('.opcao')[q.certa].classList.add('certa');
+    fb.className='feedback erro'; fb.textContent='Quase. '+q.exp;
+  }
+  atualizarAnel(idx+1);
+  document.getElementById('btn-continuar').disabled=false;
+}
+
+function proxima(){
+  idx++;
+  if(idx<tarefa.questoes.length){ render(); }
+  else{
+    document.getElementById('quiz-fill').style.width='100%';
+    document.getElementById('quiz-body').innerHTML=`
+      <div class="conclusao">
+        <div class="selo"><svg class="ic"><use href="#i-medal"/></svg></div>
+        <div class="pergunta">Tarefa do dia concluída</div>
+        <p style="color:var(--cinza);font-size:.86rem;line-height:1.5">Tema dominado: <b>${tarefa.tema}</b>.<br>Bônus de conclusão: <b style="color:var(--token-escuro)">+10 FTK</b>. A etapa 4 da trilha foi desbloqueada.</p>
+      </div>`;
+    const btn=document.getElementById('btn-continuar');
+    btn.textContent='Voltar ao início'; btn.disabled=false;
+    btn.onclick=()=>{
+      addTokens(10);
+      document.getElementById('btn-tarefa').textContent='Concluída hoje';
+      document.getElementById('btn-tarefa').disabled=true;
+      fecharTarefa();
+      toast('Streak mantido. Nova tarefa amanhã.');
+      btn.onclick=proxima;
+    };
+  }
+}
+
+function atualizarAnel(n){
+  document.getElementById('anel-fill').style.strokeDashoffset=CIRC*(1-n/12);
+  document.getElementById('anel-num').textContent=n+'/12';
+}
+function addTokens(n){
+  ['tokens','tokens-rank','tokens-perfil'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.textContent=parseInt(el.textContent)+n;
+  });
+}
+
+/* ===== CALCULADORA ===== */
+let taxa=0.1075;
+function selTipo(el){
+  document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  taxa=parseFloat(el.dataset.taxa);
+  calc();
+}
+const rI=document.getElementById('r-ini'), rM=document.getElementById('r-men'), rP=document.getElementById('r-prazo');
+const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+function calc(){
+  const P=+rI.value, A=+rM.value, anos=+rP.value, n=anos*12;
+  document.getElementById('c-vini').textContent=fmt(P);
+  document.getElementById('c-vmen').textContent=fmt(A);
+  document.getElementById('c-vprazo').textContent=anos+(anos>1?' anos':' ano');
+  const i=Math.pow(1+taxa,1/12)-1;
+  const total=P*Math.pow(1+i,n)+(i>0?A*((Math.pow(1+i,n)-1)/i):A*n);
+  const investido=P+A*n;
+  document.getElementById('r-total').textContent=fmt(total);
+  document.getElementById('r-investido').textContent=fmt(investido);
+  document.getElementById('r-juros').textContent=fmt(total-investido);
+}
+[rI,rM,rP].forEach(r=>r.addEventListener('input',calc));
+calc();
+
+/* ===== NAV / TOAST ===== */
+function trocarAba(aba){
+  ['calc','rank','perfil','mkt'].forEach(t=>document.getElementById('tela-'+t).classList.toggle('aberta', aba===t));
+  ['home','calc','rank','perfil','mkt'].forEach(t=>{
+    const n=document.getElementById('nav-'+t);
+    if(n) n.classList.toggle('ativo', aba===t);
+  });
+  if(aba==='mkt') carregarMercado();
+}
+
+/* ===== MERCADO: APIs públicas ===== */
+let mercadoCarregado=false;
+
+function subAba(qual){
+  document.getElementById('mkt-br').style.display  = qual==='br' ? 'block':'none';
+  document.getElementById('mkt-int').style.display = qual==='int'? 'block':'none';
+  document.getElementById('st-br').classList.toggle('sel', qual==='br');
+  document.getElementById('st-int').classList.toggle('sel', qual==='int');
+}
+
+function carregarMercado(force){
+  if(mercadoCarregado && !force) return;
+  mercadoCarregado=true;
+  carregarBCB();
+  carregarCambio();
+  carregarGlobal();
+  carregarNoticias('news-br','mercado financeiro bolsa Ibovespa','pt-BR','BR','BR:pt-419');
+  carregarNoticias('news-int','stock market wall street','en-US','US','US:en');
+}
+
+/* Banco Central (SGS): 432=Selic meta, 4389=CDI a.a., 13522=IPCA 12m */
+async function carregarBCB(){
+  const series=[{id:432,label:'Selic meta',suf:'ao ano'},{id:4389,label:'CDI',suf:'ao ano'},{id:13522,label:'IPCA 12m',suf:'acumulado'}];
+  const grid=document.getElementById('grid-bcb');
+  try{
+    const res=await Promise.all(series.map(s=>
+      fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${s.id}/dados/ultimos/1?formato=json`).then(r=>r.json())
+    ));
+    grid.innerHTML=series.map((s,i)=>{
+      const v=parseFloat(res[i][0].valor).toLocaleString('pt-BR',{maximumFractionDigits:2});
+      return `<div class="mkt-card"><div class="k-nome">${s.label}</div><div class="k-valor">${v}%</div><div class="k-var">${s.suf}</div></div>`;
+    }).join('');
+  }catch(e){
+    grid.innerHTML=`<div class="mkt-erro" style="grid-column:1/-1">Não foi possível carregar os indicadores agora. Toque em atualizar para tentar de novo.</div>`;
+  }
+}
+
+/* AwesomeAPI: câmbio BRL */
+async function carregarCambio(){
+  const grid=document.getElementById('grid-cambio');
+  try{
+    const d=await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL').then(r=>r.json());
+    const itens=[
+      {k:'USDBRL',nome:'Dólar',dec:2},
+      {k:'EURBRL',nome:'Euro',dec:2},
+      {k:'BTCBRL',nome:'Bitcoin',dec:0}
+    ];
+    grid.innerHTML=itens.map(it=>{
+      const q=d[it.k];
+      const val=parseFloat(q.bid).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:it.dec});
+      const pct=parseFloat(q.pctChange);
+      return `<div class="mkt-card"><div class="k-nome">${it.nome}</div><div class="k-valor">${val}</div><div class="k-var ${pct>=0?'pos':'neg'}">${pct>=0?'+':''}${pct.toLocaleString('pt-BR')}% hoje</div></div>`;
+    }).join('');
+  }catch(e){
+    grid.innerHTML=`<div class="mkt-erro" style="grid-column:1/-1">Cotações indisponíveis no momento. Toque em atualizar para tentar de novo.</div>`;
+  }
+}
+
+/* AwesomeAPI: pares globais */
+async function carregarGlobal(){
+  const grid=document.getElementById('grid-global');
+  try{
+    const d=await fetch('https://economia.awesomeapi.com.br/json/last/EUR-USD,GBP-USD,BTC-USD').then(r=>r.json());
+    const itens=[
+      {k:'EURUSD',nome:'EUR/USD',pre:'',dec:4},
+      {k:'GBPUSD',nome:'GBP/USD',pre:'',dec:4},
+      {k:'BTCUSD',nome:'BTC/USD',pre:'$ ',dec:0}
+    ];
+    grid.innerHTML=itens.map(it=>{
+      const q=d[it.k];
+      const val=it.pre+parseFloat(q.bid).toLocaleString('en-US',{maximumFractionDigits:it.dec});
+      const pct=parseFloat(q.pctChange);
+      return `<div class="mkt-card"><div class="k-nome">${it.nome}</div><div class="k-valor">${val}</div><div class="k-var ${pct>=0?'pos':'neg'}">${pct>=0?'+':''}${pct}%</div></div>`;
+    }).join('');
+  }catch(e){
+    grid.innerHTML=`<div class="mkt-erro" style="grid-column:1/-1">Dados globais indisponíveis no momento. Toque em atualizar para tentar de novo.</div>`;
+  }
+}
+
+/* Notícias: Google News RSS convertido em JSON pelo rss2json */
+async function carregarNoticias(alvo,q,hl,gl,ceid){
+  const box=document.getElementById(alvo);
+  try{
+    const feed=encodeURIComponent(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=${hl}&gl=${gl}&ceid=${ceid}`);
+    const d=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${feed}`).then(r=>r.json());
+    if(d.status!=='ok'||!d.items||!d.items.length) throw new Error('sem itens');
+    box.innerHTML=d.items.slice(0,6).map(n=>{
+      const fonte=(n.title.split(' - ').pop()||'').trim();
+      const titulo=n.title.replace(/ - [^-]+$/,'');
+      const data=new Date(n.pubDate).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+      return `<a class="noticia" href="${n.link}" target="_blank" rel="noopener">
+        <div class="n-titulo">${titulo}</div>
+        <div class="n-fonte">${fonte} · ${data}</div>
+      </a>`;
+    }).join('');
+  }catch(e){
+    box.innerHTML=`<div class="mkt-erro">Notícias indisponíveis no momento. Toque em atualizar para tentar de novo.</div>`;
+  }
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2300);
+}
+</script>
+</body>
+</html>
